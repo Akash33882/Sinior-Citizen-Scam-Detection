@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FBF8F0">
+  <meta name="description" content="Check suspicious messages, payment requests and links in English or Kannada, privately on your device.">
+  <title>ScamSaathi — Check before you click</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAIaSURBVFhH1ZexLwRBGMWVujN7kVBRyplxEmZOIaFUaiT+BImCRKNQCAUqHYVCobhKlJeIRHMhkYhSKQqUSlQnb+72svtu925m7RV+yYtid9+bdd838+3AwH9mbGFssFiZXCyUy0N8ra8UdGk6MOo0MPIzMKohtPoSRp4HRs3xvbmBtxRargmjnhGaKi1fhJbbw7o0wh6ZEHpqKdCq2hHkIKHVlahMrrJnTwqV8nhg1AHehk2zSBj1IbQ8Ls7ICc6Kgd8wMLLGBnlKaHmPwuVsS9HIZX6gT9rkbEuruvnm3IW64mwL+ppv7oe61gIKhh/IovW9nUb98cH+5WucGSMw6pYf8NXR2Ukj5PvnuzE6P9u+hn2EM2M0d7hOU1dFw8HldY3ukTXOjIFdjE1dxeE3d/XY20PYDzgzBrfiysaa/S23Dvc7An3DW0puwRBuxdf3t7YpQhIMfcLTWzCEW/G0ehEz50X4hENdWzAk2oowg2mUcBG+4RBnJcKtmLQI1EUUl/CeLRiS1IpJiwhxCW+qRwuGoFI7H05ehHu41QFnpZJ2LEcX4ROOYxgFzjmp2BEsZfxCKArQNRyDTaYRrTkZNQfPrMLAir2FvZ3B9AITNnYVdlb29AbTMBu7COcKe2XGDqkJIWnCdwJ7/BnX/4TQapefzQ3URFph2i+kLN8BvuBA4RbF+fGnavcF+0TkzHjK1Od5gLrw2uGIX7tcweynwKLfAAAAAElFTkSuQmCC">
+  <link rel="stylesheet" href="src/styles.css">
+  <script defer src="src/checker.js"></script>
+  <script defer src="src/content.js"></script>
+  <script defer src="src/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#check" data-i18n="skip">Skip to checker</a>
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <a class="brand" href="#top" aria-label="ScamSaathi home"><span class="brand-shield" aria-hidden="true">✓</span><span>Scam<span class="brand-accent">Saathi</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#check" data-i18n="checkNav">Check a message</a>
+        <a href="#learn" data-i18n="learnNav">Learn about scams</a>
+        <a href="#help" data-i18n="helpNav">Get help</a>
+      </nav>
+      <div class="header-controls">
+        <button type="button" id="large-text" class="text-toggle" aria-pressed="false"><span aria-hidden="true" class="aa">Aa</span> <span data-i18n="larger">Larger text</span></button>
+        <div class="language-switch" aria-label="Language" role="group">
+          <button id="lang-en" type="button" lang="en" aria-pressed="true">English</button>
+          <button id="lang-kn" type="button" lang="kn" aria-pressed="false">ಕನ್ನಡ</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div>
+        <h1 id="hero-title"><span data-i18n="heroLine">Check</span><br><span class="hero-accent" data-i18n="heroAccent">before you click.</span></h1>
+        <p data-i18n="heroDescription">Got a strange message, payment request or link? Take a moment to check it before you respond.</p>
+      </div>
+      <aside class="privacy-note"><span class="small-shield" aria-hidden="true">✓</span><div><strong data-i18n="privacy">Private by design</strong><p data-i18n="privacyDetail">Your messages stay on this device.</p></div></aside>
+    </section>
+
+    <section id="check" class="workspace wrap" aria-labelledby="checker-heading">
+      <div class="checker panel">
+        <div class="panel-heading"><h2 id="checker-heading" data-i18n="checkerTitle">Let’s check together.</h2><p data-i18n="checkerDescription">Choose what you received.</p></div>
+        <div class="mode-switch" role="group" aria-label="Input type">
+          <button type="button" data-mode="message" aria-pressed="true"><span class="mode-icon" aria-hidden="true">▤</span><span data-i18n="message">Message</span></button>
+          <button type="button" data-mode="link" aria-pressed="false"><span class="mode-icon" aria-hidden="true">↗</span><span data-i18n="link">Link</span></button>
+          <button type="button" data-mode="screenshot" aria-pressed="false"><span class="mode-icon" aria-hidden="true">▧</span><span data-i18n="screenshot">Screenshot</span></button>
+        </div>
+        <form id="check-form" novalidate>
+          <div id="image-area" class="image-area" hidden>
+            <label class="upload-button" for="screenshot"><span aria-hidden="true">＋</span> <span data-i18n="upload">Choose a screenshot</span><input id="screenshot" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg"></label>
+            <p class="field-help" data-i18n="uploadHint">PNG or JPG · Stays on this device</p>
+            <p class="image-error" id="image-error" role="alert" hidden></p>
+            <figure id="preview-box" class="preview" hidden><img id="preview-image" alt="Your screenshot preview"><button type="button" id="remove-image" class="secondary-button" data-i18n="removeImage">Remove image</button></figure>
+            <p class="field-help" data-i18n="manual">Read the screenshot and type the visible message below.</p>
+          </div>
+          <label for="input" id="input-label">Paste or type the message</label>
+          <textarea id="input" placeholder="Paste a WhatsApp message or SMS here…" aria-describedby="input-tip input-error" spellcheck="false" autocomplete="off" rows="4"></textarea>
+          <p id="input-error" class="error" role="alert" hidden></p>
+          <p class="field-help" id="input-tip" data-i18n="inputTip">You can check messages in English or Kannada.</p>
+          <div class="form-actions"><button class="primary-button" type="submit"><span data-i18n="check">Check it</span><span aria-hidden="true">→</span></button><button class="secondary-button" type="button" id="reset" data-i18n="reset">Clear</button></div>
+        </form>
+      </div>
+      <section id="result-panel" class="result-panel panel" aria-labelledby="result-heading">
+        <div id="result-content" class="initial-state">
+          <p class="eyebrow" data-i18n="resultLabel">YOUR QUICK CHECK</p>
+          <div class="empty-art" aria-hidden="true"><span class="art-halo"></span><span class="art-shield">✓</span><span class="art-dot"></span></div>
+          <h2 id="result-heading" data-i18n="initialTitle">A little pause can make a big difference.</h2>
+          <p data-i18n="initialDescription">Your result will appear here after you check a message.</p>
+          <div class="result-tip"><span aria-hidden="true">!</span><p data-i18n="initialTip">Never share your OTP or UPI PIN with anyone.</p></div>
+        </div>
+        <div class="sr-only" id="announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+      </section>
+    </section>
+
+    <section id="examples" class="examples wrap" aria-labelledby="examples-heading">
+      <div class="section-heading reveal"><h2 id="examples-heading" data-i18n="examplesTitle">Try an example</h2><p data-i18n="examplesIntro">Pick a fictional message to see how the checker works.</p></div>
+      <div class="examples-grid" id="sample-grid"></div>
+    </section>
+
+    <section id="learn" class="learn-section" aria-labelledby="learn-heading">
+      <div class="wrap">
+        <div class="section-heading reveal"><h2 id="learn-heading" data-i18n="learnTitle">A few things to remember.</h2><p data-i18n="learnIntro">Common tricks are easier to spot when you know what to look for.</p></div>
+        <div class="tips-grid" id="tips-grid"></div>
+        <div class="quiz reveal">
+          <div><h3 data-i18n="quizTitle">Practise spotting a scam</h3><blockquote data-i18n="quizMessage">“It’s me, Rohan. My phone broke. This is my new number. Please send ₹5,000 now.”</blockquote></div>
+          <div><p class="quiz-question" data-i18n="quizQuestion">What would you do?</p><div class="quiz-choices"><button type="button" class="choice-button" data-quiz="good" data-i18n="quizGood">Call Rohan’s saved number</button><button type="button" class="choice-button" data-quiz="bad" data-i18n="quizBad">Send the money now</button></div><p id="quiz-feedback" role="status" hidden></p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="help" class="help-section wrap" aria-labelledby="help-heading">
+      <div class="section-heading reveal"><h2 id="help-heading" data-i18n="helpTitle">What should I do now?</h2><p data-i18n="helpIntro">Whatever happened, taking the next safe step matters.</p></div>
+      <div class="help-panel">
+        <div class="help-choices" role="group" aria-label="What happened">
+          <button type="button" data-help="unacted" aria-pressed="true"><span aria-hidden="true">✓</span><span data-i18n="notActed">I haven’t acted</span></button>
+          <button type="button" data-help="acted" aria-pressed="false"><span aria-hidden="true">!</span><span data-i18n="acted">I paid or shared details</span></button>
+        </div>
+        <div class="help-content" id="help-content"></div>
+        <div class="report-options"><a class="primary-button call-button" href="tel:1930"><span aria-hidden="true">☎</span><span data-i18n="call">Call 1930</span></a><a class="secondary-button" href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer"><span data-i18n="report">Report cybercrime</span><span aria-hidden="true">↗</span></a></div>
+        <p class="report-note" data-i18n="reportNote">Official Government of India reporting portal</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><div><a class="brand" href="#top"><span class="brand-shield" aria-hidden="true">✓</span><span>Scam<span class="brand-accent">Saathi</span></span></a><p data-i18n="footerPrivacy">Offline rule-based checks · Made for safer digital habits</p></div><div class="footer-links"><p data-i18n="footer">A little caution goes a long way.</p><a href="https://www.npci.org.in/fraud-awareness" target="_blank" rel="noopener noreferrer" data-i18n="sources">Safety information</a></div></div></footer>
+</body>
+</html>
