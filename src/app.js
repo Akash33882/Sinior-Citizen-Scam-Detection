@@ -19,6 +19,11 @@
   let imageUrl = null;
   let pendingImageUrl = null;
   let imageGeneration = 0;
+  let ocrController = null;
+  let ocrState = 'idle';
+  let ocrProgress = null;
+  let speechController = null;
+  let speechState = 'idle';
 
   const t = () => window.ScamContent[language];
   const make = (tag, className, content) => {
@@ -43,6 +48,7 @@
     $('image-area').hidden = mode !== 'screenshot';
     document.querySelectorAll('[data-mode]').forEach(node => node.setAttribute('aria-pressed', String(node.dataset.mode === mode)));
     showErrors();
+    renderOCR();
   }
 
   function showErrors() {
@@ -75,6 +81,7 @@
   }
 
   function submitCheck() {
+    if (mode === 'screenshot' && ocrState === 'reading') return;
     stopSpeech();
     const checked = window.ScamChecker.analyze(input.value, mode);
     if (checked.error) {
@@ -107,6 +114,15 @@
     const text = t();
     const warnings = result.clues.length ? result.clues.map(clue => `• ${clueCopy(clue)[0]}`).join('\n') : text.noClues;
     return `${text.summaryTitle}\n${text[result.level]} — ${text[`${result.level}Description`]}\n\n${text.noticed}\n${warnings}\n\n${text.next}\n${actionTexts().map(action => `• ${action}`).join('\n')}`;
+  }
+
+  function spokenSummary() {
+    const text = t();
+    const warnings = result.clues.length ? result.clues.map(clue => clueCopy(clue)[0]).join('. ') : text.noClues;
+    const summary = [text[result.level], text[`${result.level}Description`], text.noticed, warnings, text.next, ...actionTexts()].join('. ');
+    if (language !== 'kn') return summary;
+    const acronyms = { UPI: 'ಯುಪಿಐ', OTP: 'ಒಟಿಪಿ', PIN: 'ಪಿನ್', KYC: 'ಕೆವೈಸಿ', CVV: 'ಸಿವಿವಿ' };
+    return summary.replace(/\b(?:UPI|OTP|PIN|KYC|CVV)\b/g, acronym => acronyms[acronym]);
   }
 
   function renderClueDetail(container) {
@@ -199,35 +215,84 @@
       }
     });
     trust.append(make('h3', '', text.ask), copy);
-    const voice = availableVoice();
-    if (voice) {
-      const read = button(text.read, 'secondary-button read-button');
-      read.addEventListener('click', () => {
-        stopSpeech();
-        const speech = new SpeechSynthesisUtterance(safeSummary());
-        speech.lang = language === 'kn' ? 'kn-IN' : 'en-IN';
-        speech.voice = voice;
-        speech.rate = 0.9;
-        speechSynthesis.speak(speech);
-      });
-      trust.append(read);
-    }
-    trust.append(feedback);
+    const read = button(text.read, 'secondary-button read-button');
+    read.addEventListener('click', toggleSpeech);
+    const speechFeedback = make('p', 'copy-feedback speech-feedback');
+    speechFeedback.setAttribute('role', 'status');
+    speechFeedback.hidden = true;
+    trust.append(read, feedback, speechFeedback);
     resultContent.append(noticed, next, trust);
+    renderSpeech();
   }
 
-  function availableVoice() {
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) return null;
-    const voices = speechSynthesis.getVoices().filter(voice => voice.localService && voice.lang.toLowerCase().startsWith(language));
-    return voices.find(voice => voice.lang.toLowerCase() === `${language}-in`) || voices[0] || null;
+  function renderSpeech() {
+    const read = resultContent.querySelector('.read-button');
+    const feedback = resultContent.querySelector('.speech-feedback');
+    if (!read || !feedback) return;
+    const active = speechState === 'preparing' || speechState === 'playing';
+    read.textContent = active ? t().stopReading : t().read;
+    read.setAttribute('aria-pressed', String(active));
+    feedback.hidden = speechState === 'idle';
+    feedback.textContent = t()[{ preparing: 'speechPreparing', playing: 'speechPlaying', failed: 'speechFailed' }[speechState]] || '';
   }
 
   function stopSpeech() {
-    if ('speechSynthesis' in window && speechSynthesis.speaking) speechSynthesis.cancel();
+    speechController?.abort();
+    speechController = null;
+    speechState = 'idle';
+    renderSpeech();
+  }
+
+  async function toggleSpeech() {
+    if (speechController) {
+      stopSpeech();
+      return;
+    }
+    const controller = new AbortController();
+    speechController = controller;
+    speechState = 'preparing';
+    renderSpeech();
+    try {
+      await window.ScamMedia.speak(spokenSummary(), language, {
+        signal: controller.signal,
+        onPlaying: () => {
+          if (speechController !== controller) return;
+          speechState = 'playing';
+          renderSpeech();
+        }
+      });
+      if (speechController === controller) speechState = 'idle';
+    } catch {
+      if (speechController === controller) speechState = 'failed';
+    } finally {
+      if (speechController === controller) {
+        speechController = null;
+        renderSpeech();
+      }
+    }
+  }
+
+  function renderOCR() {
+    const reading = ocrState === 'reading';
+    const status = $('ocr-status');
+    const progress = $('ocr-progress');
+    status.hidden = ocrState === 'idle';
+    status.classList.toggle('ocr-read-failed', ocrState === 'failed' || ocrState === 'empty');
+    $('ocr-message').textContent = t()[{ reading: 'ocrReading', ready: 'ocrReady', empty: 'ocrEmpty', failed: 'ocrFailed' }[ocrState]] || '';
+    progress.hidden = !reading;
+    progress.setAttribute('aria-label', t().ocrReading);
+    if (ocrProgress === null) progress.removeAttribute('value');
+    else progress.value = Math.round(ocrProgress * 100);
+    input.disabled = reading && mode === 'screenshot';
+    $('check-form').querySelector('[type="submit"]').disabled = input.disabled;
   }
 
   function releaseImage() {
     imageGeneration++;
+    ocrController?.abort();
+    ocrController = null;
+    ocrState = 'idle';
+    ocrProgress = null;
     if (pendingImageUrl) URL.revokeObjectURL(pendingImageUrl);
     if (imageUrl) URL.revokeObjectURL(imageUrl);
     pendingImageUrl = null;
@@ -236,7 +301,13 @@
     $('preview-box').hidden = true;
     fileInput.value = '';
     imageError = false;
+    modeValues.screenshot = '';
+    if (mode === 'screenshot') {
+      input.value = '';
+      inputError = null;
+    }
     showErrors();
+    renderOCR();
   }
 
   async function loadImage(file) {
@@ -251,6 +322,8 @@
     const generation = imageGeneration;
     const objectUrl = URL.createObjectURL(file);
     pendingImageUrl = objectUrl;
+    ocrState = 'reading';
+    renderOCR();
     const testImage = new Image();
     testImage.src = objectUrl;
     try {
@@ -265,7 +338,36 @@
       URL.revokeObjectURL(objectUrl);
       pendingImageUrl = null;
       imageError = true;
+      ocrState = 'idle';
       showErrors();
+      renderOCR();
+      return;
+    }
+
+    const controller = new AbortController();
+    ocrController = controller;
+    try {
+      const recognized = await window.ScamMedia.recognize(file, {
+        signal: controller.signal,
+        onProgress: progress => {
+          if (generation !== imageGeneration) return;
+          ocrProgress = progress;
+          renderOCR();
+        }
+      });
+      if (generation !== imageGeneration) return;
+      modeValues.screenshot = recognized;
+      if (mode === 'screenshot') input.value = recognized;
+      ocrState = recognized ? 'ready' : 'empty';
+    } catch {
+      if (generation !== imageGeneration) return;
+      ocrState = 'failed';
+    } finally {
+      if (generation === imageGeneration) {
+        ocrController = null;
+        ocrProgress = null;
+        renderOCR();
+      }
     }
   }
 
@@ -409,9 +511,6 @@
   });
   document.querySelectorAll('[data-help]').forEach(node => node.addEventListener('click', () => { helpChoice = node.dataset.help; renderHelp(); }));
   document.querySelectorAll('[data-quiz]').forEach(node => node.addEventListener('click', () => { quizChoice = node.dataset.quiz; renderQuiz(); }));
-  if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', () => {
-    if (result && Boolean(availableVoice()) !== Boolean(document.querySelector('.read-button'))) renderResult();
-  });
   makeSamples();
   updateLanguage('en');
   setupReveals();

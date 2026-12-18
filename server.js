@@ -9,8 +9,22 @@ const files = new Map([
   ['/src/styles.css', ['src/styles.css', 'text/css; charset=utf-8']],
   ['/src/checker.js', ['src/checker.js', 'text/javascript; charset=utf-8']],
   ['/src/content.js', ['src/content.js', 'text/javascript; charset=utf-8']],
-  ['/src/app.js', ['src/app.js', 'text/javascript; charset=utf-8']]
+  ['/src/app.js', ['src/app.js', 'text/javascript; charset=utf-8']],
+  ['/src/local-media.js', ['src/local-media.js', 'text/javascript; charset=utf-8']],
+  ['/src/ocr-worker.js', ['src/ocr-worker.js', 'text/javascript; charset=utf-8']],
+  ['/src/speech-worker.mjs', ['src/speech-worker.mjs', 'text/javascript; charset=utf-8']],
+  ['/vendor/ocr/tesseract.min.js', ['node_modules/tesseract.js/dist/tesseract.min.js', 'text/javascript; charset=utf-8']],
+  ['/vendor/ocr/worker.min.js', ['node_modules/tesseract.js/dist/worker.min.js', 'text/javascript; charset=utf-8']],
+  ['/vendor/ocr/lang/eng.traineddata.gz', ['node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz', 'application/gzip']],
+  ['/vendor/ocr/lang/kan.traineddata.gz', ['node_modules/@tesseract.js-data/kan/4.0.0_best_int/kan.traineddata.gz', 'application/gzip']],
+  ['/vendor/speech/espeak-ng.js', ['node_modules/espeak-ng/dist/espeak-ng.js', 'text/javascript; charset=utf-8']],
+  ['/vendor/speech/espeak-ng.wasm', ['node_modules/espeak-ng/dist/espeak-ng.wasm', 'application/wasm']]
 ]);
+
+for (const variant of ['lstm', 'simd-lstm', 'relaxedsimd-lstm']) {
+  const filename = `tesseract-core-${variant}.wasm.js`;
+  files.set(`/vendor/ocr/core/${filename}`, [`node_modules/tesseract.js-core/${filename}`, 'text/javascript; charset=utf-8']);
+}
 
 http.createServer((request, response) => {
   const pathname = request.url.split('?')[0];
@@ -31,7 +45,7 @@ http.createServer((request, response) => {
       'Content-Length': contents.length,
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+      'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
     });
     response.end(request.method === 'HEAD' ? undefined : contents);
   });

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="src/styles.css">
   <script defer src="src/checker.js"></script>
   <script defer src="src/content.js"></script>
+  <script defer src="src/local-media.js"></script>
   <script defer src="src/app.js"></script>
 </head>
 <body>
@@ -54,7 +55,10 @@
             <p class="field-help" data-i18n="uploadHint">PNG or JPG · Stays on this device</p>
             <p class="image-error" id="image-error" role="alert" hidden></p>
             <figure id="preview-box" class="preview" hidden><img id="preview-image" alt="Your screenshot preview"><button type="button" id="remove-image" class="secondary-button" data-i18n="removeImage">Remove image</button></figure>
-            <p class="field-help" data-i18n="manual">Read the screenshot and type the visible message below.</p>
+            <div id="ocr-status" class="ocr-status" role="status" aria-live="polite" hidden>
+              <span id="ocr-message"></span><progress id="ocr-progress" max="100" hidden></progress>
+            </div>
+            <p class="field-help" data-i18n="manual">Text is extracted automatically. You can correct it before checking.</p>
           </div>
           <label for="input" id="input-label">Paste or type the message</label>
           <textarea id="input" placeholder="Paste a WhatsApp message or SMS here…" aria-describedby="input-tip input-error" spellcheck="false" autocomplete="off" rows="4"></textarea>

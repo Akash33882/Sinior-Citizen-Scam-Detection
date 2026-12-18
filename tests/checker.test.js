@@ -58,6 +58,14 @@ test('detects specific refund and relative categories', () => {
   assert.equal(analyze('My new number. Please send money.').category, 'relative');
 });
 
+test('recognizes the account-lock warning and link in a scam screenshot', () => {
+  const result = analyze('Example Bank: Your account is temporarily locked. Please log in at http://bank-check.invalid to secure your account.');
+  assert.equal(result.level, 'dangerous');
+  assert.equal(result.category, 'bank');
+  assert.ok(result.clues.some(clue => clue.id === 'threat'));
+  assert.ok(result.clues.some(clue => clue.id === 'link'));
+});
+
 test('all fictional examples run through the same checker in either language', () => {
   const sandbox = { window: {} };
   vm.runInNewContext(fs.readFileSync(require.resolve('../src/content.js'), 'utf8'), sandbox);

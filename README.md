@@ -4,13 +4,14 @@ An offline bilingual scam-warning companion for senior citizens and new smartpho
 
 ## Launch
 
-Open [index.html](index.html) directly in a browser, or run the local server with Node.js.
+Run the local server with Node.js to enable screenshot recognition and offline speech.
 
 ```sh
+npm ci
 npm start
 ```
 
-Open [http://127.0.0.1:4173](http://127.0.0.1:4173). No installation or package download is required. The app uses local assets and memory-only state.
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). The initial dependency setup downloads the OCR and speech packages. Subsequent launches work offline. The app uses local assets and memory-only state. Opening [index.html](index.html) directly still supports the basic checker.
 
 ## Verify
 
@@ -25,7 +26,7 @@ npm run build
 2. Switch to ಕನ್ನಡ while the result is visible. Try the relative impersonation and ordinary-message examples to compare outcomes.
 3. Copy the trusted-person summary, then open the help section and choose “I paid or shared details.”
 
-Screenshot mode supports local PNG/JPG previews and manual transcription. Local read-aloud support is shown when the browser exposes a matching offline voice. The site uses system fonts because font downloads were unavailable. All submitted data stays in memory and clears on reset.
+Screenshot mode automatically extracts English and Kannada text from local PNG/JPG images using [Tesseract.js](https://github.com/naptha/tesseract.js). Review or correct the recognized text before checking. The read-aloud button uses a matching local browser voice when available and otherwise uses the bundled [eSpeak NG engine](https://github.com/ianmarmour/espeak-ng.js) for English or Kannada. Stop reading at any time. All submitted data stays in memory and clears on reset. The site uses system fonts.
 
 ## Project documents
 
